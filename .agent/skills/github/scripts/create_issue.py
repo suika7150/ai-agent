@@ -1,0 +1,24 @@
+import argparse
+import os
+import requests
+from dotenv import load_dotenv
+
+load_dotenv()
+GH_TOKEN = os.environ["GITHUB_TOKEN"]
+REPO = os.environ["GITHUB_REPO"]
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--title", required=True)
+parser.add_argument("--body", default="")
+args = parser.parse_args()
+
+resp = requests.post(
+    f"https://api.github.com/repos/{REPO}/issues",
+    headers={
+        "Authorization": f"Bearer {GH_TOKEN}",
+        "Accept": "application/vnd.github+json",
+    },
+    json={"title": args.title, "body": args.body},
+)
+resp.raise_for_status()
+print(resp.json()["html_url"])
